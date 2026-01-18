@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bilan SAMU</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .login-form, .bilan-form {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .bilan-form {
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #667eea;
+            margin-top: 20px;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="password"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        input[type="time"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .user-info {
+            background: #f0f0f0;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info span {
+            color: #333;
+        }
+
+        .logout-btn {
+            width: auto;
+            padding: 8px 15px;
+            background: #e74c3c;
+            font-size: 14px;
+        }
+
+        .logout-btn:hover {
+            background: #c0392b;
+        }
+
+        .error {
+            color: #e74c3c;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .success {
+            color: #27ae60;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .checkbox-group label {
+            margin-bottom: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: auto;
+            margin-right: 8px;
+        }
+
+        @media (max-width: 600px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+
+            .login-form, .bilan-form {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Formulaire de Connexion -->
+        <div id="loginContainer" class="login-form">
+            <h1>🏥 Bilan SAMU</h1>
+            <div id="loginError" class="error hidden"></div>
+            
+            <div class="form-group">
+                <label for="username">Identifiant:</label>
+                <input type="text" id="username" placeholder="Votre identifiant">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mot de passe:</label>
+                <input type="password" id="password" placeholder="Votre mot de passe">
+            </div>
+
+            <button onclick="login()">Se connecter</button>
+        </div>
+
+        <!-- Formulaire de Bilan SAMU -->
+        <div id="bilanContainer" class="bilan-form hidden">
+            <div class="user-info">
+                <span>Connecté en tant que: <strong id="userDisplay"></strong></span>
+                <button class="logout-btn" onclick="logout()">Déconnexion</button>
+            </div>
+
+            <h1>📋 Fiche Bilan SAMU</h1>
+            <div id="bilanSuccess" class="success hidden"></div>
+
+            <form id="bilanForm" onsubmit="submitBilan(event)">
+                <!-- Informations du patient -->
+                <h2>Informations du Patient</h2>
+                <div class="row">
+                    <div class="form-group">
+                        <label for="patientName">Nom du patient:</label>
+                        <input type="text" id="patientName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="patientPrenom">Prénom:</label>
+                        <input type="text" id="patientPrenom" required>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label for="patientAge">Âge:</label>
+                        <input type="number" id="patientAge" min="0" max="150">
+                    </div>
+                    <div class="form-group">
+                        <label for="patientSexe">Sexe:</label>
+                        <select id="patientSexe">
+                            <option value="">-- Sélectionner --</option>
+                            <option value="M">Masculin</option>
+                            <option value="F">Féminin</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Intervention -->
+                <h2>Informations d'Intervention</h2>
+                <div class="row">
+                    <div class="form-group">
+                        <label for="dateIntervention">Date:</label>
+                        <input type="date" id="dateIntervention" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="heureIntervention">Heure:</label>
+                        <input type="time" id="heureIntervention" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="motifAppel">Motif de l'appel:</label>
+                    <textarea id="motifAppel" required></textarea>
+                </div>
+
+                <!-- Signes vitaux -->
+                <h2>Signes Vitaux</h2>
+                <div class="row">
+                    <div class="form-group">
+                        <label for="tensionArterielle">Tension artérielle (mmHg):</label>
+                        <input type="text" id="tensionArterielle" placeholder="ex: 120/80">
+                    </div>
+                    <div class="form-group">
+                        <label for="frequenceCardiaque">Fréquence cardiaque (bpm):</label>
+                        <input type="number" id="frequenceCardiaque" min="0">
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="form-group">
+                        <label for="frequenceRespiratoire">Fréquence respiratoire (cycles/min):</label>
+                        <input type="number" id="frequenceRespiratoire" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="temperature">Température (°C):</label>
+                        <input type="number" id="temperature" min="0" step="0.1">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="saturationOxygene">Saturation en oxygène (%):</label>
+                    <input type="number" id="saturationOxygene" min="0" max="100">
+                </div>
+
+                <!-- État du patient -->
+                <h2>État du Patient</h2>
+                <div class="form-group">
+                    <label for="niveauConsience">Niveau de conscience:</label>
+                    <select id="niveauConsience">
+                        <option value="">-- Sélectionner --</option>
+                        <option value="Alert">Alerte</option>
+                        <option value="Verbal">Réagit à la voix</option>
+                        <option value="Douleur">Réagit à la douleur</option>
+                        <option value="Inconscient">Inconscient</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Symptômes observés:</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" value="douleur"> Douleur</label>
+                        <label><input type="checkbox" value="dyspnee"> Dyspnée</label>
+                        <label><input type="checkbox" value="nausee"> Nausée</label>
+                        <label><input type="checkbox" value="vomissement"> Vomissement</label>
+                        <label><input type="checkbox" value="saignement"> Saignement</label>
+                        <label><input type="checkbox" value="traumatisme"> Traumatisme</label>
+                    </div>
+                </div>
+
+                <!-- Interventions et traitements -->
+                <h2>Interventions et Traitements</h2>
+                <div class="form-group">
+                    <label for="interventions">Interventions réalisées:</label>
+                    <textarea id="interventions"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="traitements">Traitements administrés:</label>
+                    <textarea id="traitements"></textarea>
+                </div>
+
+                <!-- Transport et destination -->
+                <h2>Transport et Destination</h2>
+                <div class="row">
+                    <div class="form-group">
+                        <label for="typeTransport">Type de transport:</label>
+                        <select id="typeTransport">
+                            <option value="">-- Sélectionner --</option>
+                            <option value="SMUR">SMUR</option>
+                            <option value="Ambulance">Ambulance</option>
+                            <option value="VSL">VSL</option>
+                            <option value="Refus">Refus de transport</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="destination">Destination:</label>
+                        <input type="text" id="destination" placeholder="Hôpital/Structure">
+                    </div>
+                </div>
+
+                <!-- Observations complémentaires -->
+                <h2>Observations Complémentaires</h2>
+                <div class="form-group">
+                    <label for="observations">Notes complémentaires:</label>
+                    <textarea id="observations"></textarea>
+                </div>
+
+                <button type="submit">Enregistrer le Bilan</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Comptes de test
+        const comptes = {
+            'samu1': 'motdepasse123',
+            'samu2': 'securite456',
+            'admin': 'admin789'
+        };
+
+        let utilisateurConnecte = null;
+
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('loginError');
+
+            if (!username || !password) {
+                errorDiv.textContent = 'Veuillez remplir tous les champs';
+                errorDiv.classList.remove('hidden');
+                return;
+            }
+
+            if (comptes[username] && comptes[username] === password) {
+                utilisateurConnecte = username;
+                errorDiv.classList.add('hidden');
+                afficherBilan();
+            } else {
+                errorDiv.textContent = 'Identifiant ou mot de passe incorrect';
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        function afficherBilan() {
+            document.getElementById('loginContainer').classList.add('hidden');
+            document.getElementById('bilanContainer').classList.remove('hidden');
+            document.getElementById('userDisplay').textContent = utilisateurConnecte;
+            document.getElementById('dateIntervention').valueAsDate = new Date();
+        }
+
+        function logout() {
+            utilisateurConnecte = null;
+            document.getElementById('bilanForm').reset();
+            document.getElementById('bilanContainer').classList.add('hidden');
+            document.getElementById('loginContainer').classList.remove('hidden');
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function submitBilan(event) {
+            event.preventDefault();
+
+            const bilan = {
+                utilisateur: utilisateurConnecte,
+                patient: {
+                    nom: document.getElementById('patientName').value,
+                    prenom: document.getElementById('patientPrenom').value,
+                    age: document.getElementById('patientAge').value,
+                    sexe: document.getElementById('patientSexe').value
+                },
+                intervention: {
+                    date: document.getElementById('dateIntervention').value,
+                    heure: document.getElementById('heureIntervention').value,
+                    motif: document.getElementById('motifAppel').value
+                },
+                signesVitaux: {
+                    tensionArterielle: document.getElementById('tensionArterielle').value,
+                    frequenceCardiaque: document.getElementById('frequenceCardiaque').value,
+                    frequenceRespiratoire: document.getElementById('frequenceRespiratoire').value,
+                    temperature: document.getElementById('temperature').value,
+                    saturationOxygene: document.getElementById('saturationOxygene').value
+                },
+                etatPatient: {
+                    niveauConsience: document.getElementById('niveauConsience').value,
+                    symptomes: Array.from(document.querySelectorAll('.checkbox-group input:checked')).map(el => el.value)
+                },
+                interventionsTraitements: {
+                    interventions: document.getElementById('interventions').value,
+                    traitements: document.getElementById('traitements').value
+                },
+                transport: {
+                    type: document.getElementById('typeTransport').value,
+                    destination: document.getElementById('destination').value
+                },
+                observations: document.getElementById('observations').value,
+                dateEnregistrement: new Date().toLocaleString('fr-FR')
+            };
+
+            console.log('Bilan enregistré:', bilan);
+
+            const successDiv = document.getElementById('bilanSuccess');
+            successDiv.textContent = '✅ Bilan enregistré avec succès!';
+            successDiv.classList.remove('hidden');
+
+            document.getElementById('bilanForm').reset();
+            document.getElementById('dateIntervention').valueAsDate = new Date();
+
+            setTimeout(() => {
+                successDiv.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Permettre la connexion avec Entrée
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !document.getElementById('bilanContainer').classList.contains('hidden') === false) {
+                login();
+            }
+        });
+    </script>
+</body>
+</html>
